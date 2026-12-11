@@ -1,19 +1,8 @@
-import { createClient } from "@supabase/supabase-js";
+import { getDatabase } from "./database";
 
 export type Deck = { id: string; name: string };
 
 type CreateDeckResult = { deck: Deck } | { error: string };
-
-function getDatabase() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-
-  if (!url || !key) throw new Error("Supabase environment variables are missing");
-
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
-}
 
 export async function createDeck(input: string): Promise<CreateDeckResult> {
   const name = input.trim();
@@ -49,4 +38,21 @@ export async function listDecks(): Promise<Deck[]> {
     if (data.length === 0) return decks;
     decks.push(...data);
   }
+}
+
+export async function getDeck(id: string): Promise<Deck | null> {
+  if (!isDeckId(id)) return null;
+
+  const { data, error } = await getDatabase()
+    .from("decks")
+    .select("id, name")
+    .eq("id", id)
+    .maybeSingle<Deck>();
+
+  if (error) throw new Error("Could not load deck");
+  return data;
+}
+
+export function isDeckId(id: string): boolean {
+  return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id);
 }

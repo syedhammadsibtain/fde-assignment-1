@@ -103,3 +103,50 @@ button:disabled { opacity: 0.7; cursor: wait; }
 @media (max-width: 30rem) {
   .form-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.back-link, .library a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.library a {
+  display: block;
+  min-height: 2.75rem;
+  align-content: center;
+}
+
+.deck-title { overflow-wrap: anywhere; }
+
+.card-form h2 { margin-bottom: 0.55rem; }
+
+.card-form textarea {
+  min-height: 4.25rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.3rem;
+  background: white;
+  resize: vertical;
+}
+
+.card-form label:not(:first-of-type) { margin-top: 0.4rem; }
+
+.card-form button { justify-self: start; }
+
+.card-form #card-limit {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.library .cards-list p {
+  margin-top: 0;
+  color: var(--muted);
+  font-weight: 400;
+  white-space: pre-wrap;
+}
+
+.library .cards-list .card-front {
+  margin-bottom: 0.2rem;
+  color: var(--ink);
+  font-weight: 650;
+}
