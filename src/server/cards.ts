@@ -1,13 +1,23 @@
 import { validateCard, type CardText } from "./card-validation";
 import { getDatabase } from "./database";
-import { isDeckId } from "./decks";
+import { isUuid } from "./uuid";
 
-export type Card = { id: string; front: string; back: string };
+type Card = {
+  id: string;
+  front: string;
+  back: string;
+};
+
+export type StudyCard = Card & {
+  box: number;
+  created_at: string;
+  grade_revision: string;
+};
 
 export async function createCard(deckId: string, input: CardText) {
   const result = validateCard(input);
   if ("error" in result) return result;
-  if (!isDeckId(deckId)) return { error: "Deck not found" };
+  if (!isUuid(deckId)) return { error: "Deck not found" };
 
   const { error } = await getDatabase()
     .from("cards")
@@ -37,4 +47,12 @@ export async function listCards(deckId: string): Promise<Card[]> {
     if (data.length === 0) return cards;
     cards.push(...data);
   }
+}
+
+export async function listStudyCards(deckId: string): Promise<StudyCard[]> {
+  const { data, error } = await getDatabase()
+    .rpc("study_card_snapshot", { target_deck_id: deckId });
+
+  if (error || !Array.isArray(data)) throw new Error("Could not load the study session");
+  return data;
 }
