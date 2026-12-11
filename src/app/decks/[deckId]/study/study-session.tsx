@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Card } from "../../../../server/cards";
+import type { StudyCard } from "../../../../server/cards";
 import type { Grade } from "../../../../study/leitner";
 import { saveStudyGrade } from "./actions";
 
-type Attempt = { grade: Grade; submission: string };
+type Attempt = { grade: Grade; submissionId: string };
 
-export function StudySession({ deckId, initialCards }: { deckId: string; initialCards: Card[] }) {
+export function StudySession({ deckId, initialCards }: { deckId: string; initialCards: StudyCard[] }) {
   const [cards] = useState(initialCards);
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [retry, setRetry] = useState<Attempt | null>(null);
   const [stale, setStale] = useState(false);
+  const [conflictRevision, setConflictRevision] = useState<string>();
+  const [expectedRevision, setExpectedRevision] = useState<string>();
   const inFlight = useRef(false);
   const cardHeading = useRef<HTMLHeadingElement>(null);
   const card = cards[index];
@@ -32,15 +34,19 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
         ...attempt,
         deckId,
         cardId: card.id,
-        revision: card.grade_revision,
+        expectedRevision: expectedRevision ?? card.grade_revision,
       });
 
       if (result === "saved") {
         setIndex(index + 1);
         setRevealed(false);
         setRetry(null);
+        setExpectedRevision(undefined);
       } else if (result === "stale") {
         setStale(true);
+      } else if (typeof result === "object") {
+        setRetry(null);
+        setConflictRevision(result.currentRevision);
       } else {
         setRetry(attempt);
       }
@@ -71,7 +77,18 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
       {!revealed ? (
         <button type="button" onClick={() => setRevealed(true)}>Reveal answer</button>
       ) : stale ? (
-        <p role="alert">This card was updated in another session. Go back to the deck to start again.</p>
+        <p role="alert">This card is unavailable. Go back to the deck to start again.</p>
+      ) : conflictRevision ? (
+        <div className="study-retry">
+          <p role="alert">This card was graded in another session. Review it again before submitting a new grade.</p>
+          <button type="button" onClick={() => {
+            setExpectedRevision(conflictRevision);
+            setConflictRevision(undefined);
+            setRevealed(false);
+          }}>
+            Review this card again
+          </button>
+        </div>
       ) : retry ? (
         <div className="study-retry">
           <p role="alert">Couldn’t save your grade. Try again.</p>
@@ -84,7 +101,7 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
           <button
             type="button"
             disabled={saving}
-            onClick={() => void submit({ grade: "correct", submission: crypto.randomUUID() })}
+            onClick={() => void submit({ grade: "correct", submissionId: crypto.randomUUID() })}
           >
             Got it
           </button>
@@ -92,7 +109,7 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
             type="button"
             className="secondary-button"
             disabled={saving}
-            onClick={() => void submit({ grade: "missed", submission: crypto.randomUUID() })}
+            onClick={() => void submit({ grade: "missed", submissionId: crypto.randomUUID() })}
           >
             Missed it
           </button>

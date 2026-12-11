@@ -7,7 +7,7 @@ const revision = "30000000-0000-0000-0000-000000000000";
 const submission = "40000000-0000-0000-0000-000000000000";
 
 const grade = {
-  deckId, cardId, revision, submission, grade: "correct",
+  deckId, cardId, expectedRevision: revision, submissionId: submission, grade: "correct",
 } as const;
 
 function mockSupabase() {
@@ -46,7 +46,7 @@ test("leaves a newer grade untouched when the session is stale", async () => {
   const fetch = mockSupabase().mockResolvedValueOnce(Response.json([{
     box: 4, grade_revision: "50000000-0000-0000-0000-000000000000",
   }]));
-  await expect(recordGrade(grade)).resolves.toBe("stale");
+  await expect(recordGrade(grade)).resolves.toEqual({ currentRevision: "50000000-0000-0000-0000-000000000000" });
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
@@ -57,4 +57,15 @@ test("acknowledges a concurrently completed replay when the update matches no ro
     .mockResolvedValueOnce(Response.json([{ box: 3, grade_revision: submission }]));
 
   await expect(recordGrade(grade)).resolves.toBe("saved");
+});
+
+test("matches a previously saved submission even when its UUID is uppercase", async () => {
+  const submissionId = "abcdef00-0000-0000-0000-000000000000";
+  const fetch = mockSupabase().mockResolvedValueOnce(Response.json([{
+    box: 3, grade_revision: submissionId,
+  }]));
+
+  await expect(recordGrade({ ...grade, submissionId: submissionId.toUpperCase() }))
+    .resolves.toBe("saved");
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

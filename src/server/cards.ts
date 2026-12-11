@@ -2,10 +2,13 @@ import { validateCard, type CardText } from "./card-validation";
 import { getDatabase } from "./database";
 import { isUuid } from "./uuid";
 
-export type Card = {
+type Card = {
   id: string;
   front: string;
   back: string;
+};
+
+export type StudyCard = Card & {
   box: number;
   created_at: string;
   grade_revision: string;
@@ -33,7 +36,7 @@ export async function listCards(deckId: string): Promise<Card[]> {
   for (;;) {
     const { data, error } = await database
       .from("cards")
-      .select("id, front, back, box, created_at, grade_revision")
+      .select("id, front, back")
       .eq("deck_id", deckId)
       .order("created_at")
       .order("id")
@@ -44,4 +47,12 @@ export async function listCards(deckId: string): Promise<Card[]> {
     if (data.length === 0) return cards;
     cards.push(...data);
   }
+}
+
+export async function listStudyCards(deckId: string): Promise<StudyCard[]> {
+  const { data, error } = await getDatabase()
+    .rpc("study_card_snapshot", { target_deck_id: deckId });
+
+  if (error || !Array.isArray(data)) throw new Error("Could not load the study session");
+  return data;
 }

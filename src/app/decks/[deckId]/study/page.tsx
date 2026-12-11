@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { listCards } from "../../../../server/cards";
+import { listStudyCards } from "../../../../server/cards";
 import { getDeck } from "../../../../server/decks";
 import { studyOrder } from "../../../../study/leitner";
 import { StudySession } from "./study-session";
@@ -12,7 +12,7 @@ export default async function StudyPage({ params }: { params: Promise<{ deckId: 
   const deck = await getDeck(deckId);
   if (!deck) notFound();
 
-  const cards = await listCards(deck.id).catch(() => null);
+  const cards = await listStudyCards(deck.id).catch(() => null);
   const deckPath = `/decks/${deck.id}`;
 
   return (
