@@ -19,7 +19,7 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
       <div className="deck-header">
         <h1>{deck.name}</h1>
         {cards && cards.length > 0 && (
-          <form action={`/decks/${deck.id}/study`} className="study-entry">
+          <form action={`/decks/${deck.id}/study`}>
             <button>Study deck</button>
           </form>
         )}

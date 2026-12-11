@@ -74,26 +74,17 @@ main.study-page {
 
 .study-actions {
   display: grid;
-  align-items: start;
-  justify-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  justify-self: center;
+  gap: 0.5rem 0.75rem;
+  width: min(100%, 25rem);
   min-height: 6rem;
 }
 
-.study-controls, .study-retry {
-  width: min(100%, 25rem);
-  display: grid;
-  gap: 0.5rem 0.75rem;
-}
-
-.study-controls {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.study-reveal { width: min(100%, 25rem); }
+.study-wide { grid-column: 1 / -1; }
 
 .study-saving {
-  grid-column: 1 / -1;
-  min-height: 1.55em;
   color: var(--muted);
   text-align: center;
 }

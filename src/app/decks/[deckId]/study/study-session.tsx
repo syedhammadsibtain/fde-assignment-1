@@ -18,11 +18,19 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
   const [expectedRevision, setExpectedRevision] = useState<string>();
   const inFlight = useRef(false);
   const cardHeading = useRef<HTMLHeadingElement>(null);
+  const recoveryButton = useRef<HTMLButtonElement>(null);
+  const unavailableMessage = useRef<HTMLParagraphElement>(null);
   const card = cards[index];
 
   useEffect(() => {
     cardHeading.current?.focus();
   }, [index, revealed]);
+
+  useEffect(() => {
+    if (saving) return;
+    if (stale) unavailableMessage.current?.focus();
+    else if (retry || conflictRevision) recoveryButton.current?.focus();
+  }, [conflictRevision, retry, saving, stale]);
 
   async function submit(attempt: Attempt) {
     if (!card || inFlight.current) return;
@@ -79,29 +87,39 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
       </div>
       <div className="study-actions">
         {!revealed ? (
-          <button className="study-reveal" type="button" onClick={() => setRevealed(true)}>Reveal answer</button>
+          <button className="study-wide" type="button" onClick={() => setRevealed(true)}>Reveal answer</button>
         ) : stale ? (
-          <p role="alert">This card is unavailable. Go back to the deck to start again.</p>
+          <p className="study-wide" ref={unavailableMessage} tabIndex={-1} role="alert">
+            This card is unavailable. Go back to the deck to start again.
+          </p>
         ) : conflictRevision ? (
-          <div className="study-retry">
-            <p role="alert">This card was graded in another session. Review it again before submitting a new grade.</p>
-            <button type="button" onClick={() => {
+          <>
+            <button className="study-wide" ref={recoveryButton} type="button" onClick={() => {
               setExpectedRevision(conflictRevision);
               setConflictRevision(undefined);
               setRevealed(false);
             }}>
               Review this card again
             </button>
-          </div>
+            <p className="study-wide" role="alert">
+              This card was graded in another session. Review it again before submitting a new grade.
+            </p>
+          </>
         ) : retry ? (
-          <div className="study-retry">
-            <p role="alert">Couldn’t save your grade. Try again.</p>
-            <button type="button" disabled={saving} onClick={() => void submit(retry)}>
+          <>
+            <button
+              className="study-wide"
+              ref={recoveryButton}
+              type="button"
+              disabled={saving}
+              onClick={() => void submit(retry)}
+            >
               {saving ? "Saving…" : "Retry save"}
             </button>
-          </div>
+            <p className="study-wide" role="alert">Couldn’t save your grade. Try again.</p>
+          </>
         ) : (
-          <div className="study-controls" aria-busy={saving}>
+          <>
             <button
               type="button"
               disabled={saving}
@@ -117,9 +135,9 @@ export function StudySession({ deckId, initialCards }: { deckId: string; initial
             >
               Missed it
             </button>
-            <span className="study-saving" role="status">{saving ? "Saving…" : ""}</span>
-          </div>
+          </>
         )}
+        <p className="study-wide study-saving" role="status">{saving ? "Saving…" : ""}</p>
       </div>
     </section>
   );
