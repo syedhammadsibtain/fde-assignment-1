@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { createDeck } from "./decks";
+import { createDeck, listDecks } from "./decks";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -40,4 +40,20 @@ test.each([
   ["a".repeat(81), "Deck name must be 80 characters or fewer."],
 ])("rejects invalid deck names before contacting Supabase", async (name, error) => {
   await expect(createDeck(name)).resolves.toEqual({ error });
+});
+
+test("lists saved decks beyond the database API row limit", async () => {
+  vi.stubEnv("SUPABASE_URL", "https://studysprint.example");
+  vi.stubEnv("SUPABASE_SECRET_KEY", "test-key");
+  const firstDeck = { id: "deck-1", name: "Biology" };
+  const secondDeck = { id: "deck-2", name: "Physics" };
+  const fetch = vi.fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(Response.json([firstDeck]))
+    .mockResolvedValueOnce(Response.json([secondDeck]))
+    .mockResolvedValueOnce(Response.json([]));
+  vi.stubGlobal("fetch", fetch);
+
+  await expect(listDecks()).resolves.toEqual([firstDeck, secondDeck]);
+  expect(fetch.mock.calls.map(([input]) => new URL(String(input)).searchParams.get("offset")))
+    .toEqual(["0", "1", "2"]);
 });
