@@ -16,19 +16,16 @@ export default async function StudyPage({ params }: { params: Promise<{ deckId: 
   const deckPath = `/decks/${deck.id}`;
 
   return (
-    <>
-      <header className="masthead"><Link href="/">StudySprint</Link></header>
-      <main>
-        <Link className="back-link" href={deckPath}>Back to deck</Link>
-        <h1 className="deck-title">{deck.name}</h1>
-        {cards === null ? (
-          <p role="alert">Couldn’t load cards. Refresh the page to try again.</p>
-        ) : cards.length === 0 ? (
-          <p>Add your first card to this deck before studying.</p>
-        ) : (
-          <StudySession deckId={deck.id} initialCards={studyOrder(cards)} />
-        )}
-      </main>
-    </>
+    <main className="study-page">
+      <Link className="back-link" href={deckPath}>Back to deck</Link>
+      <h1>{deck.name}</h1>
+      {cards === null ? (
+        <p role="alert">Couldn’t load cards. Refresh the page to try again.</p>
+      ) : cards.length === 0 ? (
+        <p>Add your first card to this deck before studying.</p>
+      ) : (
+        <StudySession deckId={deck.id} initialCards={studyOrder(cards)} />
+      )}
+    </main>
   );
 }
