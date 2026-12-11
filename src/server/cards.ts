@@ -1,10 +1,10 @@
-import { validateCard } from "./card-validation";
+import { validateCard, type CardText } from "./card-validation";
 import { getDatabase } from "./database";
 import { isDeckId } from "./decks";
 
 export type Card = { id: string; front: string; back: string };
 
-export async function createCard(deckId: string, input: { front: string; back: string }) {
+export async function createCard(deckId: string, input: CardText) {
   const result = validateCard(input);
   if ("error" in result) return result;
   if (!isDeckId(deckId)) return { error: "Deck not found" };

@@ -25,3 +25,9 @@ test("accepts exactly 200 characters on each side", () => {
   const card = { front: "😀".repeat(200), back: "x".repeat(200) };
   expect(validateCard(card)).toEqual({ card });
 });
+
+test.each(["front", "back"])("counts surrounding whitespace toward the %s limit", (field) => {
+  const card = { front: "A question", back: "An answer", [field]: "x".repeat(200) + " " };
+  const label = field === "front" ? "Front" : "Back";
+  expect(validateCard(card)).toEqual({ error: label + " must be 200 characters or fewer" });
+});
