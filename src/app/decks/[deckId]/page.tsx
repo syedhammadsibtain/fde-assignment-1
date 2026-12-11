@@ -19,6 +19,11 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
       <main>
         <Link className="back-link" href="/">All decks</Link>
         <h1 className="deck-title">{deck.name}</h1>
+        {cards && cards.length > 0 && (
+          <form action={`/decks/${deck.id}/study`} className="study-entry">
+            <button>Study deck</button>
+          </form>
+        )}
         <CardForm deckId={deck.id} />
         <section className="library" aria-labelledby="cards-title">
           <h2 id="cards-title">Cards</h2>

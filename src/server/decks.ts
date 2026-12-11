@@ -1,4 +1,5 @@
 import { getDatabase } from "./database";
+import { isUuid } from "./uuid";
 
 export type Deck = { id: string; name: string };
 
@@ -41,7 +42,7 @@ export async function listDecks(): Promise<Deck[]> {
 }
 
 export async function getDeck(id: string): Promise<Deck | null> {
-  if (!isDeckId(id)) return null;
+  if (!isUuid(id)) return null;
 
   const { data, error } = await getDatabase()
     .from("decks")
@@ -51,8 +52,4 @@ export async function getDeck(id: string): Promise<Deck | null> {
 
   if (error) throw new Error("Could not load deck");
   return data;
-}
-
-export function isDeckId(id: string): boolean {
-  return /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id);
 }

@@ -1,13 +1,20 @@
 import { validateCard, type CardText } from "./card-validation";
 import { getDatabase } from "./database";
-import { isDeckId } from "./decks";
+import { isUuid } from "./uuid";
 
-export type Card = { id: string; front: string; back: string };
+export type Card = {
+  id: string;
+  front: string;
+  back: string;
+  box: number;
+  created_at: string;
+  grade_revision: string;
+};
 
 export async function createCard(deckId: string, input: CardText) {
   const result = validateCard(input);
   if ("error" in result) return result;
-  if (!isDeckId(deckId)) return { error: "Deck not found" };
+  if (!isUuid(deckId)) return { error: "Deck not found" };
 
   const { error } = await getDatabase()
     .from("cards")
@@ -26,7 +33,7 @@ export async function listCards(deckId: string): Promise<Card[]> {
   for (;;) {
     const { data, error } = await database
       .from("cards")
-      .select("id, front, back")
+      .select("id, front, back, box, created_at, grade_revision")
       .eq("deck_id", deckId)
       .order("created_at")
       .order("id")
