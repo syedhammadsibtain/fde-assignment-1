@@ -6,3 +6,7 @@
 4. Create “ Biology ” and reload. The list should show “Biology”. Try “biology” and confirm that the form reports the duplicate.
 
 Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build` for the code checks.
+
+## Production
+
+[Open StudySprint](https://fde-assignment-1.vercel.app). Vercel deploys from the GitHub repository's `main` branch. Production uses the hosted Supabase project in FDE Learning.
