@@ -8,10 +8,9 @@ export default async function DecksPage() {
   const decks = await listDecks().catch(() => null);
 
   return (
-    <>
-      <header className="masthead">StudySprint</header>
-      <main>
-        <h1>Study decks</h1>
+    <main className="workspace">
+      <h1>Study decks</h1>
+      <div className="workspace-grid">
         <DeckForm />
         <section className="library" aria-labelledby="library-title">
           <h2 id="library-title">Shared decks</h2>
@@ -23,7 +22,7 @@ export default async function DecksPage() {
             <ul>{decks.map((deck) => <li key={deck.id}><Link href={`/decks/${deck.id}`}>{deck.name}</Link></li>)}</ul>
           )}
         </section>
-      </main>
-    </>
+      </div>
+    </main>
   );
 }
