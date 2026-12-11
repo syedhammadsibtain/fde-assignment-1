@@ -1,0 +1,98 @@
+# StudySprint PRD
+
+Status: ready-for-agent
+
+## Problem Statement
+
+Students need a quick way to turn study material into flashcards and spend more of each review session on cards they find difficult. They need to create decks, add question-and-answer pairs, and study from a phone or desktop without setting up an account.
+
+## Solution
+
+StudySprint provides a shared list of decks, plain-text flashcards, and a study flow based on five Leitner boxes. Each session shows the cards in its starting snapshot once, with lower boxes first. Grades are saved as the student goes, so the next session starts with the updated priorities.
+
+## User Stories
+
+1. As a student, I want to create a named deck so that I can organize cards by topic.
+2. As a student, I want each deck to have a unique name so that I can tell which deck I am opening or adding cards to.
+3. As a visitor, I want to open the shared deck list without signing in so that I can start quickly.
+4. As a student, I want to add a question on the front and an answer on the back so that I can practice recall.
+5. As a student, I want clear feedback on missing or oversized card text so that I can correct it and save.
+6. As a student, I want to see what to do when a deck is empty so that I can get started.
+7. As a student, I want cards from lower boxes first so that I review the material I find hardest at the start.
+8. As a student, I want to see the question before revealing the answer so that I can try to recall it myself.
+9. As a student, I want to mark each revealed answer as correct or missed so that future sessions reflect what I know.
+10. As a student, I want progress through a fixed set of cards so that I know how many remain.
+11. As a student, I want my grades saved as I go so that I can leave early and retain the progress I made.
+12. As a student, I want to know when I have finished a session so that I can decide whether to study again.
+13. As a student using a phone, I want readable flashcards and easy-to-tap controls so that I can study without horizontal scrolling.
+
+## Acceptance Criteria
+
+### Decks and cards
+
+- A visitor can create a deck and see it in the shared list after reloading. A deck name is required and has a maximum of 80 characters after trimming.
+- Creating a deck named “ Biology ” displays “Biology”. Creating “biology” afterward shows “A deck with this name already exists” and creates no additional deck. Concurrent submissions of equivalent names can create at most one deck.
+- Opening a deck lets the student add a card to that deck. A saved card persists after reloading and starts in box 1.
+- Saving a card with an empty front shows “Front is required”. An empty back or either field exceeding 200 characters is rejected without saving. Both fields accept plain text up to 200 characters.
+- An empty deck prompts the student to add a card before studying.
+
+### Study session
+
+- Starting study snapshots the cards and their order. With cards in boxes 3, 1, and 2, the order is 1, 2, 3. Within a box, older cards come first. Cards added during the session appear in the next session.
+- Each card starts on its front. Revealing the back displays the answer and the “Got it” and “Missed it” controls.
+- “Got it” moves a card from box 2 to box 3. A box 5 card stays in box 5. “Missed it” moves a card from any box to box 1.
+- Grading controls are disabled during a save. If the save fails, the student sees an error and can retry the same card. A successful save advances to the next card or completes the session.
+- A card appears once per session, even after its box changes. The progress total stays fixed during the session and the final successful grade displays a completion screen.
+- Leaving early keeps successfully saved grades. Starting again opens a fresh session ordered by the current saved boxes.
+
+### UI and deployment
+
+- Deck creation, card entry, and studying work at phone and desktop widths. The study view uses a warm off-white background, one strong accent color, a large readable card, and clear answer controls.
+- The deployed app can create a deck, add a card, and study it with data persisted in Supabase.
+
+## Implementation Decisions
+
+- Use Next.js App Router, TypeScript, Tailwind CSS, npm, Vitest, and Supabase Postgres. Deploy on Vercel.
+- Validate writes on the server. Normalize deck names by trimming and enforce case-insensitive uniqueness in Postgres, keeping the display name's capitalization.
+- Keep database reads and writes on the server. Enable row-level security on both tables with no browser-access policies. Read `SUPABASE_URL` and `SUPABASE_SECRET_KEY` from the environment and keep the secret key server-only.
+- Generate the session order once from the saved boxes and creation times. Use the card ID as a stable final tie-breaker if creation times match. Persist each grade independently of that session order.
+
+### Data model
+
+| Table | Column | Type and constraints |
+| --- | --- | --- |
+| Decks | `id` | UUID primary key, generated by Postgres |
+| Decks | `name` | Required text, trimmed, 1–80 characters, unique regardless of case |
+| Decks | `created_at` | Timestamp with time zone, defaults to creation time |
+| Cards | `id` | UUID primary key, generated by Postgres |
+| Cards | `deck_id` | Required UUID foreign key to decks, with cascade deletion |
+| Cards | `front` | Required text, 1–200 characters |
+| Cards | `back` | Required text, 1–200 characters |
+| Cards | `box` | Required integer from 1 through 5, defaults to 1 |
+| Cards | `created_at` | Timestamp with time zone, defaults to creation time |
+
+## Testing Decisions
+
+Use the approved seams below. Test observable behavior and error messages through the same rules and server operations that the app uses. The project has no existing tests.
+
+| Seam | Coverage |
+| --- | --- |
+| Study rules | Box 2 advances to 3, box 5 stays at 5, a missed card in box 4 returns to 1, and the lowest box comes first. Check oldest-first ordering within a box. |
+| Server-side card validation | Reject an empty front with “Front is required” and a 201-character back. Accept valid input at the length boundary. |
+| Server-side deck creation backed by Supabase | Save “ Biology ” as “Biology” and reject “biology” with the duplicate-name error. Verify database enforcement protects concurrent creation. |
+
+Run the Vitest suite with `npm test`. Smoke-test the full create-deck, add-card, and study flow locally and on Vercel. Check the phone layout, empty deck, answer reveal, save retry, completion screen, and saved progress after starting a new session.
+
+## Out of Scope
+
+- Login, accounts, private decks, and sharing controls
+- Editing or deleting decks or cards
+- Images, rich text, imports, and exports
+- Statistics, charts, streaks, and reminders
+- Resuming an interrupted session
+- Due dates or calendar-based scheduling
+- AI, paid services, and additional API keys beyond Supabase
+
+## Further Notes
+
+The assignment targets a small MVP, tested ticket by ticket. After PRD approval, propose the vertical-slice ticket breakdown for review. Begin application development after both approvals. Deploy once the first create-and-list-decks slice works.
